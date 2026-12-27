@@ -1,21 +1,18 @@
-"""
-Fetches real GitHub data for a user and renders two neo-brutalist SVG cards:
-  - stats.svg      (repos, followers, following, total stars, status)
-  - languages.svg  (top languages by bytes across all owned repos)
-
-Requires: GITHUB_TOKEN (repo/user read scope) and GITHUB_USER env vars.
-Run via GitHub Actions on a schedule (see workflow below).
-"""
+"""Render GitHub profile cards from public owned repositories."""
 
 import os
 import sys
 import requests
 from collections import defaultdict
+from datetime import datetime, timezone
+from html import escape
 
-TOKEN = os.environ["GH_TOKEN"]
-USER = os.environ["GH_USER"]
+TOKEN = os.environ.get("GH_TOKEN")
+USER = os.environ.get("GH_USER", "KADHIRAVANEG")
 API = "https://api.github.com"
-HEADERS = {"Authorization": f"token {TOKEN}", "Accept": "application/vnd.github+json"}
+HEADERS = {"Accept": "application/vnd.github+json"}
+if TOKEN:
+    HEADERS["Authorization"] = f"Bearer {TOKEN}"
 
 PALETTE = {
     "cream": "#F2EEE3",
@@ -29,7 +26,7 @@ COLOR_CYCLE = ["#FFDE59", "#FF5A36", "#4FD1C5", "#0A0A0A", "#B8B2A0"]
 
 
 def gh_get(path, params=None):
-    r = requests.get(f"{API}{path}", headers=HEADERS, params=params or {})
+    r = requests.get(f"{API}{path}", headers=HEADERS, params=params or {}, timeout=20)
     r.raise_for_status()
     return r.json()
 
@@ -70,21 +67,7 @@ def top_languages(lang_bytes, n=4):
     return [(name, round(100 * count / total, 1)) for name, count in ranked]
 
 
-def rank_letter(stars, repos, followers):
-    # simple heuristic scoring — swap for a real rank algorithm if desired
-    score = stars * 3 + repos * 1 + followers * 2
-    if score > 300:
-        return "A+"
-    if score > 150:
-        return "A"
-    if score > 80:
-        return "B+"
-    if score > 30:
-        return "B"
-    return "C+"
-
-
-def render_stats_svg(user, total_stars, repo_count, rank):
+def render_stats_svg(user, total_stars, repo_count, updated):
     followers = user["followers"]
     following = user["following"]
     return f"""<svg width="480" height="280" viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif">
@@ -107,16 +90,18 @@ def render_stats_svg(user, total_stars, repo_count, rank):
   <g transform="translate(310,70)">
     <rect x="0" y="0" width="130" height="130" fill="{PALETTE['yellow']}" stroke="{PALETTE['black']}" stroke-width="4" transform="rotate(-4 65 65)"/>
     <rect x="6" y="6" width="118" height="118" fill="#FFFFFF" stroke="{PALETTE['black']}" stroke-width="4"/>
-    <text x="65" y="70" font-size="34" fill="{PALETTE['black']}" text-anchor="middle" font-weight="900">{rank}</text>
-    <text x="65" y="96" font-size="11" fill="{PALETTE['muted']}" text-anchor="middle" letter-spacing="1" font-weight="900">RANK</text>
+    <text x="65" y="70" font-size="34" fill="{PALETTE['black']}" text-anchor="middle" font-weight="900">{total_stars}</text>
+    <text x="65" y="96" font-size="11" fill="{PALETTE['muted']}" text-anchor="middle" font-weight="900">STARS</text>
   </g>
+  <text x="32" y="232" font-size="10" fill="{PALETTE['muted']}">PUBLIC REPOS · UPDATED {updated}</text>
 </svg>"""
 
 
-def render_languages_svg(top_langs):
+def render_languages_svg(top_langs, updated):
     rows = []
     y_label, y_bar = 84, 90
     for i, (name, pct) in enumerate(top_langs):
+        name = escape(name.upper())
         color = COLOR_CYCLE[i % len(COLOR_CYCLE)]
         bar_w = round(3.96 * pct)  # scale to 396px max width
         rows.append(f'''
@@ -135,6 +120,7 @@ def render_languages_svg(top_langs):
   <text x="100" y="35" font-size="14" fill="{PALETTE['black']}" text-anchor="middle" letter-spacing="0.5" font-weight="900">TOP LANGUAGES</text>
   <g font-family="'JetBrains Mono',monospace" font-weight="700">{bars}
   </g>
+  <text x="32" y="262" font-size="10" fill="{PALETTE['muted']}">BY CODE BYTES · PUBLIC NON-FORK REPOS · {updated}</text>
 </svg>"""
 
 
@@ -144,15 +130,15 @@ def main():
     total_stars = fetch_total_stars(repos)
     lang_bytes = fetch_language_bytes(repos)
     top_langs = top_languages(lang_bytes, n=4)
-    rank = rank_letter(total_stars, user["public_repos"], user["followers"])
+    updated = datetime.now(timezone.utc).strftime("%d %b %Y UTC").upper()
 
     os.makedirs("dist", exist_ok=True)
     with open("dist/stats.svg", "w") as f:
-        f.write(render_stats_svg(user, total_stars, user["public_repos"], rank))
+        f.write(render_stats_svg(user, total_stars, user["public_repos"], updated))
     with open("dist/languages.svg", "w") as f:
-        f.write(render_languages_svg(top_langs))
+        f.write(render_languages_svg(top_langs, updated))
 
-    print(f"stars={total_stars} repos={user['public_repos']} rank={rank}")
+    print(f"stars={total_stars} repos={user['public_repos']}")
     print(f"top_langs={top_langs}")
 
 

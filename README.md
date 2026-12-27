@@ -47,13 +47,13 @@
 
 **LANGUAGES**
 
-![Python](https://img.shields.io/badge/Python-F2EEE3?style=for-the-badge&logo=python&logoColor=0A0A0A&labelColor=F2EEE3)
-![C](https://img.shields.io/badge/C-F2EEE3?style=for-the-badge&logo=c&logoColor=0A0A0A&labelColor=F2EEE3)
-![C++](https://img.shields.io/badge/C++-F2EEE3?style=for-the-badge&logo=cplusplus&logoColor=0A0A0A&labelColor=F2EEE3)
-![Java](https://img.shields.io/badge/Java-F2EEE3?style=for-the-badge&logo=openjdk&logoColor=0A0A0A&labelColor=F2EEE3)
-![JavaScript](https://img.shields.io/badge/JavaScript-F2EEE3?style=for-the-badge&logo=javascript&logoColor=0A0A0A&labelColor=F2EEE3)
-![TypeScript](https://img.shields.io/badge/TypeScript-F2EEE3?style=for-the-badge&logo=typescript&logoColor=0A0A0A&labelColor=F2EEE3)
-![Bash](https://img.shields.io/badge/Bash-F2EEE3?style=for-the-badge&logo=gnubash&logoColor=0A0A0A&labelColor=F2EEE3)
+Languages below reflect the current public, non-fork repository mix; the chart under Metrics updates from GitHub code bytes.
+
+![Python](https://img.shields.io/badge/Python-F2EEE3?style=flat-square&logo=python&logoColor=0A0A0A&labelColor=F2EEE3)
+![QML](https://img.shields.io/badge/QML-F2EEE3?style=flat-square&logo=qt&logoColor=0A0A0A&labelColor=F2EEE3)
+![TypeScript](https://img.shields.io/badge/TypeScript-F2EEE3?style=flat-square&logo=typescript&logoColor=0A0A0A&labelColor=F2EEE3)
+![Rust](https://img.shields.io/badge/Rust-F2EEE3?style=flat-square&logo=rust&logoColor=0A0A0A&labelColor=F2EEE3)
+![JavaScript](https://img.shields.io/badge/JavaScript-F2EEE3?style=flat-square&logo=javascript&logoColor=0A0A0A&labelColor=F2EEE3)
 
 **SECURITY & OFFENSIVE TOOLS**
 
@@ -118,9 +118,10 @@
   </a>
   &nbsp;&nbsp;
   <a href="https://tryhackme.com/r/p/JOKER53" target="_blank">
-    <img src="https://raw.githubusercontent.com/KADHIRAVANEG/KADHIRAVANEG/main/assets/components/capability-score.png?v=2" height="180" alt="TryHackMe Capability Score"/>
+    <img src="https://raw.githubusercontent.com/KADHIRAVANEG/KADHIRAVANEG/main/assets/components/capability-score.png?v=2" height="180" alt="TryHackMe Capability Score: 92, supplied 27 December 2026"/>
   </a>
 </p>
+<p align="center"><small>Capability score: 92 (snapshot supplied 27 December 2026). The badge is refreshed by the profile workflow when TryHackMe makes a new image available.</small></p>
 <br></br>
 
 <img src="https://raw.githubusercontent.com/KADHIRAVANEG/KADHIRAVANEG/main/assets/headers/contributions.svg" alt="[ CONTRIBUTIONS ]" />
