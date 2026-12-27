@@ -29,4 +29,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (requests.RequestException, RuntimeError) as exc:
+        print(f"Badge refresh skipped; keeping the last verified image: {exc}")
